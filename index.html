@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Лаба: model-viewer — анимация и постобработка</title>
+
+  <!-- 1. Полифил для Safari -->
+  <script async src="https://ga.jspm.io/npm:es-module-shims@1.7.1/dist/es-module-shims.js"></script>
+
+  <!-- 2. Import-map: Three.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@^0.183.0/build/three.module.min.js"
+    }
+  }
+  </script>
+
+  <!-- 3. model-viewer (модульная версия) -->
+  <script type="module"
+          src="https://cdn.jsdelivr.net/npm/@google/model-viewer/dist/model-viewer-module.min.js"></script>
+
+  <!-- 4. Аддон эффектов -->
+  <script type="module"
+          src="https://cdn.jsdelivr.net/npm/@google/model-viewer-effects/dist/model-viewer-effects.min.js"></script>
+
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 20px; background: #111; color: #eee; }
+    h1 { font-size: 1.2rem; border-left: 4px solid #4af; padding-left: 10px; margin-top: 40px; }
+    model-viewer { width: 400px; height: 400px; background: #222; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== ДЕМО 1: АВТОЗАПУСК ===================== -->
+  <h1>Демо 1: автозапуск анимации (autoplay)</h1>
+
+  <model-viewer
+      src="model.glb"
+      alt="Моя модель"
+      camera-controls
+      autoplay
+      shadow-intensity="1">
+  </model-viewer>
+
+
+  <!-- ===================== ДЕМО 2: CROSSFADE ===================== -->
+  <h1>Демо 2: автоматический переход между клипами (crossfade)</h1>
+
+  <model-viewer
+      id="my-model-2"
+      src="model.glb"
+      alt="Моя модель 2"
+      camera-controls
+      autoplay
+      animation-name="CylinderAction"
+      animation-crossfade-duration="300"
+      shadow-intensity="1">
+  </model-viewer>
+
+  <script>
+    (() => {
+      const model = document.querySelector('#my-model-2');
+      const clips = [
+        'CylinderAction',
+        'Cylinder.001Action',
+        'Cylinder.002Action',
+        'SphereAction',
+        'Sphere.001Action',
+        'Sphere.002Action'
+      ];
+      let i = 0;
+      setInterval(() => {
+        i = (i + 1) % clips.length;
+        model.animationName = clips[i];
+      }, 2000);
+    })();
+  </script>
+
+
+  <!-- ===================== ДЕМО 3: ПОСТОБРАБОТКА (SETUP) ===================== -->
+  <h1>Демо 3: постобработка — пикселизация (setup)</h1>
+
+  <model-viewer
+      src="model.glb"
+      alt="Моя модель с пикселизацией"
+      camera-controls
+      autoplay
+      shadow-intensity="1">
+    <effect-composer render-mode="quality" msaa="2">
+      <pixelate-effect granularity="5"></pixelate-effect>
+    </effect-composer>
+  </model-viewer>
+
+
+  <!-- ===================== ДЕМО 4: КОМБИНИРОВАНИЕ ЭФФЕКТОВ ===================== -->
+  <h1>Демо 4: комбинирование эффектов</h1>
+
+  <model-viewer
+      id="effects-viewer"
+      src="model.glb"
+      alt="Моя модель с эффектами"
+      camera-controls
+      autoplay
+      shadow-intensity="1">
+    <effect-composer render-mode="quality">
+      <outline-effect  color="blue"  blend-mode="skip"></outline-effect>
+      <ssao-effect                    blend-mode="skip"></ssao-effect>
+      <glitch-effect                  blend-mode="skip"></glitch-effect>
+      <smaa-effect                    blend-mode="skip"></smaa-effect>
+      <bloom-effect                   blend-mode="skip"></bloom-effect>
+      <pixelate-effect granularity="5" blend-mode="skip"></pixelate-effect>
+      <color-grade-effect             blend-mode="default"></color-grade-effect>
+    </effect-composer>
+  </model-viewer>
+
+  <div style="margin-top: 10px;">
+    <label><input type="checkbox" data-effect="outline">  Outline</label><br>
+    <label><input type="checkbox" data-effect="ssao">     SSAO</label><br>
+    <label><input type="checkbox" data-effect="glitch">   Glitch</label><br>
+    <label><input type="checkbox" data-effect="smaa">     SMAA</label><br>
+    <label><input type="checkbox" data-effect="bloom">    Bloom</label><br>
+    <label><input type="checkbox" data-effect="pixelate"> Pixelate</label><br>
+    <label><input type="checkbox" data-effect="colorgrade" checked> Color Grade</label>
+  </div>
+
+  <script>
+    (() => {
+      const viewer = document.querySelector('#effects-viewer');
+      const effects = viewer.querySelector('effect-composer').children;
+      const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+      checkboxes.forEach((checkbox, index) => {
+        checkbox.addEventListener('change', () => {
+          effects[index].blendMode = checkbox.checked ? 'default' : 'skip';
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>
